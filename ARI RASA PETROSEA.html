@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Monitoring Hauling & Barging DT - Blue Premium</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Chart.js for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col pb-12">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 bg-gradient-to-tr from-[#060c18] via-[#0b1528] to-[#1e293b] flex items-center justify-center p-4 z-50 transition-all duration-300">
+        <div class="w-full max-w-md bg-blue-950/70 backdrop-blur-xl border border-blue-800/40 rounded-3xl shadow-2xl p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-blue-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-cyan-500/20 rounded-full blur-3xl"></div>
+            
+            <div class="text-center mb-8 relative z-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 text-white mb-4 shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-truck-field text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-white tracking-tight">Login Portal Hauling</h1>
+                <p class="text-sm text-blue-300 mt-2">Pencatatan Ritase & Barging Terintegrasi</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4 relative z-10">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold text-blue-300 uppercase tracking-wider mb-2">Username</label>
+                    <input id="login-username" type="text" autocomplete="username" required
+                           class="w-full rounded-xl bg-blue-900/40 border border-blue-700/50 p-3 text-white focus:ring-2 focus:ring-cyan-500 outline-none transition"
+                           placeholder="admin">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-blue-300 uppercase tracking-wider mb-2">Password</label>
+                    <input id="login-password" type="password" autocomplete="current-password" required
+                           class="w-full rounded-xl bg-blue-900/40 border border-blue-700/50 p-3 text-white focus:ring-2 focus:ring-cyan-500 outline-none transition"
+                           placeholder="••••••••">
+                </div>
+                <div id="login-error" class="text-xs text-red-400 hidden bg-red-500/10 border border-red-500/20 p-2.5 rounded-lg">
+                    Username atau password salah.
+                </div>
+                <button type="submit"
+                        class="w-full rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white py-3 font-bold transition shadow-lg shadow-blue-500/20 active:scale-98">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+            <div class="mt-6 text-xs text-slate-400 text-center relative z-10">
+                Akun default: <span class="text-cyan-400 font-semibold">admin</span> / <span class="text-cyan-400 font-semibold">admin123</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SCREEN -->
+    <div id="app-screen" class="hidden flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-blue-950/80 backdrop-blur-md border-b border-blue-800 sticky top-0 z-40 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-tr from-blue-600 to-cyan-500 p-2.5 rounded-xl text-white shadow-md">
+                        <i class="fa-solid fa-anchor text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-black tracking-tight text-white flex items-center gap-2">
+                            HAULING TRACKER <span class="text-xs font-semibold px-2 py-0.5 bg-blue-500/30 text-cyan-300 rounded-full">v3.0 DYNAMIC</span>
+                        </h1>
+                        <p class="text-blue-300 text-xs">Pencatatan Multi-Tongkang & Tambah Seksi Kerja Lintas Shift</p>
+                    </div>
+                </div>
+                
+                <!-- Nav Tabs -->
+                <div class="flex bg-blue-950 border border-blue-800 p-1 rounded-xl">
+                    <button onclick="switchTab('tab-input')" id="btn-tab-input" 
+                            class="px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-2 text-cyan-400 bg-blue-900/60">
+                        <i class="fa-solid fa-keyboard"></i> 1. INPUT & KONTROL
+                    </button>
+                    <button onclick="switchTab('tab-data')" id="btn-tab-data" 
+                            class="px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-list-check"></i> 2. RIWAYAT DATA
+                    </button>
+                    <button onclick="switchTab('tab-analytics')" id="btn-tab-analytics" 
+                            class="px-4 py-2 text-xs font-bold rounded-lg transition-all flex items-center gap-2 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-chart-pie"></i> 3. VISUALISASI & ANALISA
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div id="connection-status" class="flex items-center gap-1 text-xs px-2.5 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-lg">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Lokal (Online)
+                    </div>
+                    <button onclick="triggerNewDayReset()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition flex items-center gap-1.5" title="Mulai Shift Baru">
+                        <i class="fa-solid fa-calendar-day"></i> Shift Baru
+                    </button>
+                    <button onclick="logout()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-bold px-3 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+            
+            <!-- GLOBAL SETTINGS BAR (Tanggal, Shift, Jam Kerja) -->
+            <div class="bg-blue-950/80 border border-blue-800/60 rounded-2xl p-5 shadow-xl no-print">
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-1">Tanggal Operasional</label>
+                        <input type="date" id="global-date" onchange="saveGlobalSettings()"
+                               class="w-full bg-blue-900/30 border border-blue-800/80 rounded-lg p-2.5 text-white text-xs outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-1">Shift</label>
+                        <select id="global-shift" onchange="saveGlobalSettings()"
+                                class="w-full bg-blue-900/30 border border-blue-800/80 rounded-lg p-2.5 text-white text-xs outline-none focus:border-cyan-500">
+                            <option value="1">Shift 1 (Siang)</option>
+                            <option value="2">Shift 2 (Malam)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-1">Jam Mulai</label>
+                            <input type="time" id="global-start-time" value="07:00" onchange="saveGlobalSettings()"
+                                   class="w-full bg-blue-900/30 border border-blue-800/80 rounded-lg p-2.5 text-white text-xs outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-1">Jam Selesai</label>
+                            <input type="time" id="global-end-time" value="19:00" onchange="saveGlobalSettings()"
+                                   class="w-full bg-blue-900/30 border border-blue-800/80 rounded-lg p-2.5 text-white text-xs outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+                    <!-- BUTTON UNTUK TAMBAH SEKSI OPERASIONAL BARU -->
+                    <div>
+                        <button onclick="openAddSectionModal()" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white text-xs font-extrabold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">
+                            <i class="fa-solid fa-plus-circle text-sm"></i> Tambah Seksi Operasional (+)
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 items-end text-xs">
+                    <div class="md:col-span-3 text-slate-300 text-[11px] leading-5">
+                        Data tersimpan otomatis di perangkat Anda. Jika internet tersedia, aplikasi akan mencoba sinkron ke database bersama secara diam-diam.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 1: INPUT & KONTROL ================= -->
+            <div id="tab-input-content" class="space-y-6">
+                <!-- Tempat Penampungan Seksi Kerja yang Ditambahkan Secara Dinamis -->
+                <div id="dynamic-sections-container" class="space-y-6">
+                    <!-- Seksi Kerja loaded dynamically by JavaScript -->
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: RIWAYAT DATA & EXPORTS ================= -->
+            <div id="tab-data-content" class="hidden space-y-6">
+                <!-- CROSSCHECK MAIN TABLE -->
+                <div class="bg-blue-950/80 border border-blue-800 rounded-3xl p-6 shadow-2xl">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-white">Tabel Log All Transaksi</h2>
+                            <p class="text-xs text-blue-300 mt-1">Crosscheck dan pastikan data pengetukan checker terdata dengan benar.</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <input type="text" id="search-query" oninput="renderArchiveAndHistory()" placeholder="Cari No Lambung / Operator..."
+                                   class="bg-blue-950 border border-blue-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:ring-2 focus:ring-cyan-500 w-52">
+                            <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/20">
+                                <i class="fa-solid fa-file-excel text-sm"></i> EKSPOR EXCEL (CSV)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-blue-800/80 rounded-2xl max-h-96">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-blue-900/60 text-blue-200 uppercase tracking-wider sticky top-0">
+                                <tr>
+                                    <th class="p-3">Waktu</th>
+                                    <th class="p-3">Rute / Seksi</th>
+                                    <th class="p-3">No Lambung</th>
+                                    <th class="p-3">Operator</th>
+                                    <th class="p-3">Mitra</th>
+                                    <th class="p-3">Detail Barge Terkait</th>
+                                    <th class="p-3 text-right">Rit Ke-</th>
+                                    <th class="p-3 text-right">Tonase</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-history-log" class="divide-y divide-blue-900/50">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PREVIOUS SHIFTS HISTORICAL REKAP -->
+                <div class="bg-blue-950/80 border border-blue-800 rounded-3xl p-6 shadow-2xl">
+                    <h3 class="text-base font-extrabold text-white mb-4 flex items-center gap-2">
+                        <span class="p-1.5 bg-blue-900/40 text-cyan-300 rounded-lg"><i class="fa-solid fa-box-archive"></i></span>
+                        Database Arsip Shift Sebelumnya
+                    </h3>
+                    <div class="overflow-x-auto border border-blue-800/80 rounded-2xl">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-blue-900/60 text-blue-200 uppercase">
+                                <tr>
+                                    <th class="p-3">Tanggal / Shift</th>
+                                    <th class="p-3 text-center">Total Unit DT</th>
+                                    <th class="p-3 text-center">Total Ritase</th>
+                                    <th class="p-3 text-center">Total Tonase</th>
+                                    <th class="p-3">Barge yang Ter-Cast Off</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archive-table-body" class="divide-y divide-blue-900/50 text-slate-300">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 3: VISUALISASI & ANALISA ================= -->
+            <div id="tab-analytics-content" class="hidden space-y-6">
+                <!-- METRICS SUMMARY CARDS -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-gradient-to-tr from-blue-950 to-blue-900 border border-blue-800 rounded-3xl p-4.5 shadow-xl">
+                        <p class="text-[10px] font-bold text-blue-300 uppercase">Total Ritase (Hari Ini)</p>
+                        <p id="ana-today-rit" class="text-2xl font-black text-cyan-400 mt-1">0</p>
+                        <p id="ana-today-rit-rom" class="text-xs text-slate-400 font-mono"></p>
+                    </div>
+                    <div class="bg-gradient-to-tr from-blue-950 to-blue-900 border border-blue-800 rounded-3xl p-4.5 shadow-xl">
+                        <p class="text-[10px] font-bold text-blue-300 uppercase">Total Tonase (Hari Ini)</p>
+                        <p id="ana-today-ton" class="text-2xl font-black text-white mt-1">0 T</p>
+                        <p id="ana-today-ton-rom" class="text-xs text-slate-400 font-mono"></p>
+                    </div>
+                    <div class="bg-gradient-to-tr from-blue-950 to-blue-900 border border-blue-800 rounded-3xl p-4.5 shadow-xl">
+                        <p class="text-[10px] font-bold text-blue-300 uppercase">Rata-rata Cycle Time</p>
+                        <p id="ana-avg-cycle" class="text-2xl font-black text-amber-400 mt-1">0 <span class="text-xs font-normal text-slate-400 font-sans">Mnt</span></p>
+                        <p id="ana-cycle-range" class="text-xs text-slate-400 mt-1"></p>
+                    </div>
+                    <div class="bg-gradient-to-tr from-blue-950 to-blue-900 border border-blue-800 rounded-3xl p-4.5 shadow-xl">
+                        <p class="text-[10px] font-bold text-blue-300 uppercase">Barge Cast Off (Selesai)</p>
+                        <p id="ana-closed-barges" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+                        <p class="text-xs text-slate-400 mt-1">Semua periode aktif</p>
+                    </div>
+                </div>
+
+                <!-- DIAGRAM ROW -->
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    <div class="bg-blue-950 border border-blue-800 rounded-3xl p-5 shadow-xl">
+                        <h3 class="text-sm font-bold text-white uppercase mb-4"><i class="fa-solid fa-chart-column text-cyan-400 mr-2"></i> Perbandingan Ritase Mitra</h3>
+                        <div class="h-64 relative">
+                            <canvas id="mitraChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-950 border border-blue-800 rounded-3xl p-5 shadow-xl">
+                        <h3 class="text-sm font-bold text-white uppercase mb-4"><i class="fa-solid fa-chart-pie text-emerald-400 mr-2"></i> Distribusi Rute Pengiriman</h3>
+                        <div class="h-64 relative flex items-center justify-center">
+                            <div class="w-1/2 h-full">
+                                <canvas id="routePieChart"></canvas>
+                            </div>
+                            <div class="w-1/2 px-4 space-y-3" id="pie-chart-legend">
+                                <!-- Dynamic Legend -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CYCLE TIME DETAILS -->
+                <div class="bg-blue-950 border border-blue-800 rounded-3xl p-6 shadow-xl">
+                    <h3 class="text-sm font-bold text-white uppercase mb-3"><i class="fa-solid fa-gauge-high text-amber-500 mr-2"></i> Analisa Cycle Time DT Tercepat & Terlambat</h3>
+                    <p class="text-xs text-blue-200 mb-4">Sistem menghitung selisih durasi jam input berurutan dari unit Dump Truck yang sama pada hari terpilih.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-blue-900/30 border border-emerald-500/20 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-bolt mr-1"></i> DT Tercepat</p>
+                                <p id="cycle-fastest-unit" class="text-lg font-black text-white">-</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-slate-400">Rata-rata Durasi</p>
+                                <p id="cycle-fastest-time" class="text-sm font-black text-emerald-400">-</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-blue-900/30 border border-red-500/20 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-red-400 font-semibold"><i class="fa-solid fa-clock mr-1"></i> DT Terlambat/Antrean</p>
+                                <p id="cycle-slowest-unit" class="text-lg font-black text-white">-</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-slate-400">Rata-rata Durasi</p>
+                                <p id="cycle-slowest-time" class="text-sm font-black text-red-400">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- RIT DETAIL MODAL -->
+    <div id="rit-detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="w-full max-w-md bg-blue-950 border border-blue-800 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-blue-700 to-blue-900 p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clock text-cyan-400"></i> Detail Waktu Hauling
+                    </h3>
+                    <p id="rit-modal-subtitle" class="text-[11px] text-slate-300 mt-0.5">Rute: PIT - BARGE</p>
+                </div>
+                <button onclick="closeRitModal()" class="w-8 h-8 rounded-full bg-slate-900/50 hover:bg-red-500 hover:text-white flex items-center justify-center text-slate-400 transition">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <!-- Info DT -->
+                <div class="grid grid-cols-2 gap-2 bg-blue-900/20 border border-blue-800/40 p-3.5 rounded-2xl text-xs">
+                    <div>
+                        <p class="text-blue-300 font-semibold uppercase">No Lambung</p>
+                        <p id="rit-modal-lambung" class="text-base font-black text-white mt-1"></p>
+                    </div>
+                    <div>
+                        <p class="text-blue-300 font-semibold uppercase">Operator</p>
+                        <p id="rit-modal-operator" class="text-sm font-extrabold text-white mt-1 capitalize"></p>
+                    </div>
+                </div>
+
+                <!-- Timestamp List -->
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold text-blue-300 uppercase tracking-wider mb-1"><i class="fa-solid fa-list-ol mr-1"></i> Log Setiap Ritase</p>
+                    <div id="rit-modal-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+            <div class="bg-blue-950/40 border-t border-blue-800/50 px-6 py-3.5 flex justify-end">
+                <button onclick="closeRitModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD SECTION MODAL -->
+    <div id="add-section-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+        <div class="w-full max-w-md bg-blue-950 border border-blue-800 rounded-3xl overflow-hidden shadow-2xl p-6 space-y-4">
+            <h3 class="text-base font-extrabold text-white"><i class="fa-solid fa-plus mr-2 text-cyan-400"></i>Tambah Seksi Operasional Baru</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-blue-300 uppercase tracking-wider mb-1">Jenis Rute Seksi</label>
+                    <select id="new-section-type" class="w-full bg-blue-900/40 border border-blue-800 rounded-xl p-3 text-sm text-white font-bold outline-none">
+                        <option value="PIT - BARGE">PIT - BARGE (Direct)</option>
+                        <option value="PIT - EFO">PIT - EFO (Stockpile)</option>
+                        <option value="EFO - BARGE">EFO - BARGE (Rehandling)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blue-300 uppercase tracking-wider mb-1">Nama Custom Seksi (Keterangan/Lokasi/Tongkang)</label>
+                    <input type="text" id="new-section-title" placeholder="Contoh: Tongkang B / Jetty Barat"
+                           class="w-full bg-blue-900/40 border border-blue-800 rounded-xl p-3 text-sm text-white font-extrabold placeholder-blue-700 outline-none">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeAddSectionModal()" class="bg-blue-900/40 border border-blue-800 hover:bg-blue-800 text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                    Batal
+                </button>
+                <button onclick="addSectionSubmit()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
+                    Tambahkan Seksi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM NOTIFICATION POPUPS (Replacing native confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+        <div class="w-full max-w-sm bg-blue-950 border border-blue-800 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/20 text-amber-400">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-white" id="confirm-title">Konfirmasi Tindakan</h4>
+            <p class="text-xs text-blue-200" id="confirm-msg">Apakah Anda yakin ingin melakukan hal ini?</p>
+            <div class="flex justify-center gap-2.5 pt-2">
+                <button id="confirm-btn-cancel" class="bg-blue-900/40 border border-blue-800 text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl transition">Batal</button>
+                <button id="confirm-btn-yes" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-modal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+        <div class="w-full max-w-sm bg-blue-950 border border-blue-800 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <div id="alert-icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-500/20 text-cyan-400">
+                <i class="fa-solid fa-info-circle text-xl"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-white" id="alert-title">Pemberitahuan</h4>
+            <p class="text-xs text-blue-200" id="alert-msg">Informasi berhasil disimpan.</p>
+            <div class="flex justify-center pt-2">
+                <button onclick="closeAlertModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE LOGIC / JAVASCRIPT MODULE -->
+    <script type="module" src="./script.js"></script>
+</body>
+</html>
